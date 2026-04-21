@@ -1,0 +1,35 @@
+# name of the pipeline 
+name: Terraform deployment to AWS for Benco Republic
+
+# Work on workflow trigger 
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+  # job section 
+
+jobs:
+    terraform-deployment:
+      runs-on: ubuntu-latest
+      steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.7.4
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v2
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: us-east-1 
+
+      - name: Terraform Init
+        env:
+          TF_CLOUD_TOKEN: ${{ secrets.TF_CLOUD_TOKEN }}
+        run: terraform init
